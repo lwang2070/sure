@@ -38,6 +38,17 @@ class TransferMatchesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[role=option][data-value=?] img[src*='example-broker.com']", inflow.id
     assert_select "input[type=hidden][name='transfer_match[matched_entry_id]'][value=?]", inflow.id
     assert_select "input[type=hidden][name='transfer_match[target_account_id]']:not([value=''])"
+    assert_select "form[data-controller='transfer-match'] button[type=submit][disabled][data-transfer-match-target='submit']"
+  end
+
+  test "new leaves submit enabled when no transfer candidates exist" do
+    outflow_entry = create_transaction(amount: 9876.54, account: accounts(:depository))
+
+    get new_transaction_transfer_match_path(outflow_entry)
+
+    assert_response :success
+    assert_select "form[data-controller='transfer-match']", count: 0
+    assert_select "button[type=submit]:not([disabled])"
   end
 
   test "new preselects an unrejected candidate over a closer rejected one" do

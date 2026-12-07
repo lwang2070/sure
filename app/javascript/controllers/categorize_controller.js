@@ -18,6 +18,13 @@ export default class extends Controller {
     this.boundSelectFirst = this.selectFirst.bind(this);
     document.addEventListener("keydown", this.boundSelectFirst);
     this.toggleRuleDetails();
+    this.element
+      .querySelectorAll('select[data-action*="categorize#assignEntry"]')
+      .forEach((select) => {
+        if (select.value) {
+          this.assignEntry({ target: select });
+        }
+      });
   }
 
   disconnect() {
@@ -130,7 +137,11 @@ export default class extends Controller {
   assignEntry(event) {
     const select = event.target;
     const categoryId = select.value;
-    if (!categoryId) return;
+    if (!categoryId || select.dataset.assigning === "true" || select.disabled) {
+      return;
+    }
+    select.dataset.assigning = "true";
+    select.disabled = true;
 
     this.uncheckRule();
 
@@ -160,6 +171,10 @@ export default class extends Controller {
       .catch((err) => {
         console.error("Entry assignment failed:", err);
         select.value = "";
+      })
+      .finally(() => {
+        delete select.dataset.assigning;
+        select.disabled = false;
       });
   }
 }
